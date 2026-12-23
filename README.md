@@ -13,24 +13,26 @@ This repository serves as a self-contained static frontend for browsing, searchi
 ```text
 ├── index.html                 # Self-contained archive browser, embedded catalog payload, and filter/shuffle logic
 ├── style.css                  # Whimsical 2007/2008 cobalt, periwinkle, terracotta, and SVG swirl theme
-└── archive.json               # Complete structured JSON export of all public items and static CDN image links
+├── archive.json               # Complete structured JSON export of all public items and static CDN image links
+└── favicon.svg                # Custom cobalt, terracotta, and swirl SVG badge
 ```
+
 
 ## Overview
 
-- **LIVE ARCHIVE:** [https://github.io](https://github.io)
-- **REPOSITORY:** [https://github.com](https://github.com)
-- **FLICKR STREAM:** [https://flickr.com](https://flickr.com)
-- **Features:** Instant client-side filtering across titles, descriptions, IDs, and all 155 albums; multi-metric sorting (`Date Taken`, `Most Views`, `Most Favorites`); and **Deep Shuffle** randomizer with inline preview.
-- **Typography & Palette:** `"Trebuchet MS"`, `Verdana`, and `Tahoma` paired with a 2007/2008 ceramic cobalt (`#24339a`), periwinkle (`#8592e8`), terracotta (`#d96b27`), and warm cream (`#fff9ee`) palette with inline SVG spiral accents.
+- **LIVE ARCHIVE:** [https://ockfeld.github.io/browser/](https://ockfeld.github.io/browser/)
+- **REPOSITORY:** [https://github.com/ockfeld/browser](https://github.com/ockfeld/browser)
+- **FLICKR STREAM:** [https://www.flickr.com/photos/185082625@N02/](https://www.flickr.com/photos/185082625@N02/)
+- **Features:** Search titles, descriptions, IDs, and all 155 albums; sort by date, views, or favorites; and use **Deep Shuffle** for random previews.
+- **Design:** Classic 2007/2008 fonts paired with a cobalt, periwinkle, terracotta, and cream theme with SVG spiral accents.
 
 ## Related Links
 
-- [KOMP.SYSTEM REPO](https://github.com)
-- [THE OCKFELD METHOD](https://github.io)
-- [oförmöget komplex](https://github.io)
-- [ömma stjärna, min älskade](https://github.io)
-- [THE OCKFELD REPORT](https://github.io)
+- [THE OCKFELD METHOD](https://ockfeld.github.io/method/)
+- [oförmöget komplex](https://github.io/komplex)
+- [ömma stjärna, min älskade](https://github.io/omma)
+- [THE OCKFELD REPORT](https://github.io/report)
+
 
 ## License
 
