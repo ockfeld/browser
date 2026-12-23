@@ -14,9 +14,9 @@ This repository serves as a self-contained static frontend for browsing, searchi
 ├── index.html                 # Self-contained archive browser, embedded catalog payload, and filter/shuffle logic
 ├── style.css                  # Whimsical 2007/2008 cobalt, periwinkle, terracotta, and SVG swirl theme
 ├── archive.json               # Complete structured JSON export of all public items and static CDN image links
+├── favicon.ico                # Custom cobalt, terracotta, and swirl icon badge
 └── favicon.svg                # Custom cobalt, terracotta, and swirl SVG badge
 ```
-
 
 ## Overview
 
@@ -32,7 +32,6 @@ This repository serves as a self-contained static frontend for browsing, searchi
 - [oförmöget komplex](https://github.io/komplex)
 - [ömma stjärna, min älskade](https://github.io/omma)
 - [THE OCKFELD REPORT](https://github.io/report)
-
 
 ## License
 
