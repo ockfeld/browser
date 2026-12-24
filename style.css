@@ -138,6 +138,10 @@ button:disabled {
   cursor: default;
 }
 
+body.font-ms-gothic button {
+  font-weight: normal;
+}
+
 .font-toggle[aria-pressed="true"] {
   background: var(--terracotta);
   border-color: #a64912;
@@ -282,7 +286,7 @@ a:hover {
   grid-column: 1;
   justify-self: start;
   text-align: left;
-  font-weight: bold;
+  font-weight: normal;
   letter-spacing: 0.3px;
 }
 
@@ -290,6 +294,7 @@ a:hover {
   grid-column: 2;
   justify-self: center;
   margin-bottom: 0;
+  font-weight: normal;
 }
 
 .footer-copy {
