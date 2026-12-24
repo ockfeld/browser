@@ -265,7 +265,7 @@ function preloadImage(url) {
   pre.src = safe;
 }
 
-function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token, autoLoad = false) {
+function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token, autoLoad = true) {
   if (!imgEl || !imgUrl) return;
 
   let attempts = 0;
@@ -386,7 +386,7 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
       imgUrl,
       spotTitle,
       token,
-      false
+      true
     );
   }
 
