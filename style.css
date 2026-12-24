@@ -1,3 +1,15 @@
+@font-face {
+  font-family: "MS Gothic Archive";
+  src:
+    local("MS Gothic"),
+    local("MS PGothic"),
+    local("MS-Gothic"),
+    url("./MS-Gothic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --cobalt-deep: #24339a;
   --cobalt-mid: #3b4cca;
@@ -6,6 +18,13 @@
   --terracotta: #d96b27;
   --tangerine: #f29d38;
   --cream-center: #fff9ee;
+  --font-archive: "Trebuchet MS", Verdana, Tahoma, sans-serif;
+  --font-control: Verdana, Tahoma, sans-serif;
+}
+
+body.font-ms-gothic {
+  --font-archive: "MS Gothic Archive", "MS Gothic", "MS PGothic", "MS-Gothic", monospace;
+  --font-control: "MS Gothic Archive", "MS Gothic", "MS PGothic", "MS-Gothic", monospace;
 }
 
 html,
@@ -28,7 +47,7 @@ body {
     radial-gradient(circle at 85% 80%, rgba(217, 107, 39, 0.25) 0%, transparent 50%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cpath d='M45 45c0-6 5-10 10-10 8 0 13 7 13 15 0 11-10 19-21 19-14 0-25-12-25-26 0-17 15-31 32-31' fill='none' stroke='%23c8d2ff' stroke-opacity='0.35' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
   color: #23212c;
-  font-family: "Trebuchet MS", Verdana, Tahoma, sans-serif;
+  font-family: var(--font-archive);
   font-size: 12px;
   margin: 24px 16px;
 }
@@ -82,7 +101,7 @@ body {
 }
 
 input, select {
-  font-family: Verdana, Tahoma, sans-serif;
+  font-family: var(--font-control);
   font-size: 11px;
   padding: 6px 10px;
   border: 2px solid var(--periwinkle);
@@ -98,7 +117,7 @@ input:focus, select:focus {
 }
 
 button {
-  font-family: "Trebuchet MS", Verdana, sans-serif;
+  font-family: var(--font-archive);
   font-size: 11px;
   font-weight: bold;
   color: #ffffff;
@@ -117,6 +136,11 @@ button:hover:not(:disabled) {
 button:disabled {
   opacity: 0.55;
   cursor: default;
+}
+
+.font-toggle[aria-pressed="true"] {
+  background: var(--terracotta);
+  border-color: #a64912;
 }
 
 #spotlight {

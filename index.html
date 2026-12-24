@@ -22,6 +22,8 @@
     </select>
     <button type="button" id="shufBtn">DEEP SHUFFLE</button>
     <button type="button" id="rstBtn">RESET</button>
+	<button type="button" id="msGothicBtn" class="font-toggle" aria-pressed="false">MS GOTHIC: OFF</button>
+	
   </div>
   <div id="spotlight"></div>
   <div class="table-wrap">
@@ -56,6 +58,10 @@ const counter = document.getElementById("counter");
 const spotlight = document.getElementById("spotlight");
 const loadMoreBtn = document.getElementById("loadMoreBtn");
 
+const msGothicBtn = document.getElementById("msGothicBtn");
+const FONT_STORAGE_KEY = "ockfeld_ms_gothic_enabled";
+
+
 let spotIndex = -1;
 let spotKeyBound = false;
 let spotToken = 0;
@@ -70,6 +76,21 @@ function stepSpotlight(delta, scrollMode = "if-below") {
   if (!view.length || spotIndex < 0) return;
   const nextIdx = (spotIndex + delta + view.length) % view.length;
   openSpotlight(view[nextIdx], nextIdx, scrollMode);
+}
+
+function setMsGothicEnabled(enabled, persist = true) {
+  document.body.classList.toggle("font-ms-gothic", enabled);
+  if (msGothicBtn) {
+    msGothicBtn.setAttribute("aria-pressed", String(enabled));
+    msGothicBtn.textContent = enabled ? "MS GOTHIC: ON" : "MS GOTHIC: OFF";
+  }
+  if (persist) {
+    try {
+      localStorage.setItem(FONT_STORAGE_KEY, enabled ? "1" : "0");
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }
 }
 
 function ensureSpotlightKeys() {
@@ -422,6 +443,19 @@ document.getElementById("rstBtn").addEventListener("click", () => {
   sortSelect.value = "taken_asc";
   applyView();
 });
+
+if (msGothicBtn) {
+  msGothicBtn.addEventListener("click", () => {
+    const next = !document.body.classList.contains("font-ms-gothic");
+    setMsGothicEnabled(next);
+  });
+}
+
+try {
+  setMsGothicEnabled(localStorage.getItem(FONT_STORAGE_KEY) === "1", false);
+} catch {
+  setMsGothicEnabled(false, false);
+}
 
 initAlbums();
 applyView();
