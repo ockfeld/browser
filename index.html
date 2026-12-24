@@ -71,6 +71,36 @@ function safeUrl(u) {
   }
 }
 
+function formatDesc(text) {
+  const raw = String(text ?? "");
+  if (!raw) return "";
+
+  // Case A: descriptions contain raw URLs (e.g. https://...)
+  const urlPattern = /(https?:\/\/[^\s<>"']+)/gi;
+  let out = "";
+  let lastIndex = 0;
+
+  for (const match of raw.matchAll(urlPattern)) {
+    const url = match[0];
+    const start = match.index ?? 0;
+    out += esc(raw.slice(lastIndex, start));
+
+    // Trim common trailing punctuation that belongs to prose, not the URL
+    const cleanUrl = url.replace(/[.,;:!?)\]]+$/, "");
+    const trailing = url.slice(cleanUrl.length);
+    const safe = safeUrl(cleanUrl);
+
+    out += safe
+      ? `<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer">${esc(cleanUrl)}</a>${esc(trailing)}`
+      : esc(url);
+
+    lastIndex = start + url.length;
+  }
+
+  out += esc(raw.slice(lastIndex));
+  return out;
+}
+
 function takenKey(v) {
   const s = String(v ?? "").trim();
   const t = Date.parse(s);
@@ -130,7 +160,7 @@ function openSpotlight(item) {
   spotlight.style.display = "block";
   spotlight.innerHTML = `
     <div class="spot-top">
-      <span>${esc(item.title || item.id)}</span>
+	<div class="desc-cell">${formatDesc(item.desc || "")}</div>
       <button type="button" id="closeSpot">CLOSE</button>
     </div>
     <div class="spot-main">
@@ -160,7 +190,7 @@ function render() {
       <tr data-idx="${i}">
         <td>${esc(d.taken)}</td>
         <td><a href="#" class="spot-trigger">${esc(d.title || d.id)}</a></td>
-        <td class="desc-cell">${esc(d.desc || "")}</td>
+        <td class="desc-cell">${formatDesc(d.desc || "")}</td>
         <td>${esc(d.album || "")}</td>
         <td>${Number(d.views) || 0}</td>
         <td>${Number(d.faves) || 0}</td>
