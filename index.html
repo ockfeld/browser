@@ -63,10 +63,10 @@ function closeSpotlight() {
   spotIndex = -1;
 }
 
-function stepSpotlight(delta) {
+function stepSpotlight(delta, scrollMode = "if-below") {
   if (!view.length || spotIndex < 0) return;
   const nextIdx = (spotIndex + delta + view.length) % view.length;
-  openSpotlight(view[nextIdx], nextIdx);
+  openSpotlight(view[nextIdx], nextIdx, scrollMode);
 }
 
 function ensureSpotlightKeys() {
@@ -79,6 +79,14 @@ function ensureSpotlightKeys() {
     const tag = document.activeElement?.tagName;
     if (e.key !== "Escape" && (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA")) {
       return;
+    }
+	
+	} else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      stepSpotlight(-1, "if-below");
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      stepSpotlight(1, "if-below");
     }
 
     if (e.key === "Escape") {
@@ -255,6 +263,9 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
         <button type="button" id="prevSpot" ${view.length < 2 ? "disabled" : ""}>PREV</button>
         <button type="button" id="nextSpot" ${view.length < 2 ? "disabled" : ""}>NEXT</button>
         <button type="button" id="closeSpot">CLOSE</button>
+		document.getElementById("closeSpot").onclick = closeSpotlight;
+		document.getElementById("prevSpot").onclick = () => stepSpotlight(-1, "if-below");
+		document.getElementById("nextSpot").onclick = () => stepSpotlight(1, "if-below");
       </div>
     </div>
     <div class="spot-main">
