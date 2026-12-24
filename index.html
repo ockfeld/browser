@@ -184,9 +184,16 @@ sortSelect.addEventListener("change", applyView);
 loadMoreBtn.addEventListener("click", () => { shown += PAGE_SIZE; render(); });
 
 document.getElementById("shufBtn").addEventListener("click", () => {
-  view = shuffleInPlace([...view]);
-  shown = PAGE_SIZE;
+  const pool = view.length ? view : DATA;
+  if (!pool.length) return;
+
+  view = shuffleInPlace([...pool]);
+  shown = Math.max(PAGE_SIZE, shown);
   render();
+
+  const pick = view[Math.floor(Math.random() * view.length)];
+  openSpotlight(pick);
+  spotlight.scrollIntoView({ behavior: "smooth", block: "nearest" });
 });
 
 document.getElementById("rstBtn").addEventListener("click", () => {
