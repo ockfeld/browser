@@ -75,30 +75,52 @@ function formatDesc(text) {
   const raw = String(text ?? "");
   if (!raw) return "";
 
-  // Case A: descriptions contain raw URLs (e.g. https://...)
+  const doc = new DOMParser().parseFromString(raw, "text/html");
   const urlPattern = /(https?:\/\/[^\s<>"']+)/gi;
-  let out = "";
-  let lastIndex = 0;
 
-  for (const match of raw.matchAll(urlPattern)) {
-    const url = match[0];
-    const start = match.index ?? 0;
-    out += esc(raw.slice(lastIndex, start));
+  function walk(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const value = node.nodeValue || "";
+      let out = "";
+      let lastIndex = 0;
 
-    // Trim common trailing punctuation that belongs to prose, not the URL
-    const cleanUrl = url.replace(/[.,;:!?)\]]+$/, "");
-    const trailing = url.slice(cleanUrl.length);
-    const safe = safeUrl(cleanUrl);
+      for (const match of value.matchAll(urlPattern)) {
+        const url = match[0];
+        const start = match.index ?? 0;
+        out += esc(value.slice(lastIndex, start));
 
-    out += safe
-      ? `<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer">${esc(cleanUrl)}</a>${esc(trailing)}`
-      : esc(url);
+        const cleanUrl = url.replace(/[.,;:!?)\]]+$/, "");
+        const trailing = url.slice(cleanUrl.length);
+        const safe = safeUrl(cleanUrl);
 
-    lastIndex = start + url.length;
+        out += safe
+          ? `<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer">${esc(cleanUrl)}</a>${esc(trailing)}`
+          : esc(url);
+
+        lastIndex = start + url.length;
+      }
+
+      out += esc(value.slice(lastIndex));
+      return out;
+    }
+
+    if (node.nodeType !== Node.ELEMENT_NODE) return "";
+
+    const tag = node.tagName.toLowerCase();
+    const inner = Array.from(node.childNodes).map(walk).join("");
+
+    if (tag === "a") {
+      const safe = safeUrl(node.getAttribute("href"));
+      if (!safe) return inner;
+      const label = inner || esc(safe);
+      return `<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    }
+
+    if (tag === "br") return "<br>";
+    return inner;
   }
 
-  out += esc(raw.slice(lastIndex));
-  return out;
+  return Array.from(doc.body.childNodes).map(walk).join("");
 }
 
 function takenKey(v) {
@@ -238,3 +260,4 @@ applyView();
 </script>
 </body>
 </html>
+
