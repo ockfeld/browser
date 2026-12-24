@@ -221,7 +221,22 @@ function plainText(v) {
   return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
 }
 
-function openSpotlight(item, index = -1) {
+function scrollSpotlightIfNeeded(mode = "start") {
+  if (mode === "none") return;
+
+  if (mode === "if-below") {
+    const rect = spotlight.getBoundingClientRect();
+    // Only snap up if the top of the spotlight is below the visible viewport
+    if (rect.top > window.innerHeight) {
+      spotlight.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    return;
+  }
+
+  spotlight.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function openSpotlight(item, index = -1, scrollMode = "start") {
   if (!item) return;
 
   const resolvedIndex = index >= 0 ? index : view.indexOf(item);
@@ -262,7 +277,7 @@ function openSpotlight(item, index = -1) {
   document.getElementById("nextSpot").onclick = () => stepSpotlight(1);
 
   ensureSpotlightKeys();
-  spotlight.scrollIntoView({ behavior: "smooth", block: "start" });
+  scrollSpotlightIfNeeded(scrollMode);
 }
 
 function render() {
@@ -307,8 +322,7 @@ document.getElementById("shufBtn").addEventListener("click", () => {
   render();
 
   const pick = view[Math.floor(Math.random() * view.length)];
-  openSpotlight(pick);
-  spotlight.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  openSpotlight(pick, -1, "if-below");
 });
 
 document.getElementById("rstBtn").addEventListener("click", () => {
@@ -323,5 +337,3 @@ applyView();
 </script>
 </body>
 </html>
-
-
