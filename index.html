@@ -175,6 +175,13 @@ function shuffleInPlace(arr) {
   return arr;
 }
 
+function plainText(v) {
+  const raw = String(v ?? "");
+  if (!raw) return "";
+  const doc = new DOMParser().parseFromString(raw, "text/html");
+  return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
+}
+
 function openSpotlight(item) {
   const pageUrl = safeUrl(item.page);
   const imgUrl = safeUrl(item.img);
