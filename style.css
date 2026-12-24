@@ -8,6 +8,19 @@
   --cream-center: #fff9ee;
 }
 
+html,
+body,
+.table-wrap {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.table-wrap::-webkit-scrollbar {
+  display: none;
+}
+
 body {
   background-color: #2c3999;
   background-image:
