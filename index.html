@@ -208,6 +208,8 @@ function openSpotlight(item) {
       ${imgUrl ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener noreferrer">Original Image</a>` : ""}
     </div>`;
   document.getElementById("closeSpot").onclick = () => { spotlight.style.display = "none"; };
+
+  spotlight.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function render() {
