@@ -81,24 +81,18 @@ function ensureSpotlightKeys() {
       return;
     }
 	
-	} else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      stepSpotlight(-1, "if-below");
-    } else if (e.key === "ArrowRight") {
-      e.preventDefault();
-      stepSpotlight(1, "if-below");
-    }
 
     if (e.key === "Escape") {
       e.preventDefault();
       closeSpotlight();
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
-      stepSpotlight(-1);
+      stepSpotlight(-1, "if-below");
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
-      stepSpotlight(1);
+      stepSpotlight(1, "if-below");
     }
+	
   });
 }
 
