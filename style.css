@@ -109,9 +109,14 @@ button {
   cursor: pointer;
 }
 
-button:hover {
+button:hover:not(:disabled) {
   background: var(--terracotta);
   border-color: #a64912;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
 #spotlight {
@@ -120,6 +125,11 @@ button:hover {
   background: #fdf2e0;
   border-bottom: 3px solid var(--tangerine);
   padding: 16px 20px;
+  overflow-anchor: none;
+}
+
+.spot-media {
+  max-width: 100%;
 }
 
 #spotlight img {
@@ -129,16 +139,33 @@ button:hover {
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(36, 51, 154, 0.2);
   display: block;
+  margin-bottom: 8px;
+}
+
+.spot-img-status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
   margin-bottom: 10px;
+  font-size: 11px;
+  color: #4a4137;
 }
 
 .spot-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
   margin-bottom: 10px;
   font-weight: bold;
   color: var(--cobalt-deep);
+}
+
+.spot-nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .spot-main {
@@ -146,6 +173,7 @@ button:hover {
   gap: 16px;
   align-items: flex-start;
   flex-wrap: wrap;
+  padding-bottom: 24px;
 }
 
 .spot-meta {
@@ -210,8 +238,33 @@ a:hover {
 }
 
 .footer-bar {
-  padding: 14px;
+  padding: 14px 18px;
   text-align: center;
   background: #f5e6cf;
   border-top: 2px dashed #d99b66;
+}
+
+.footer-actions {
+  margin-bottom: 10px;
+}
+
+.footer-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: #4a4137;
+}
+
+.footer-note {
+  font-weight: bold;
+  letter-spacing: 0.3px;
+  text-align: left;
+}
+
+.footer-copy {
+  text-align: right;
+  margin-left: auto;
 }
