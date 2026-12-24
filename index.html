@@ -365,7 +365,7 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, aut
     let remaining = sec;
     const renderMsg = () => {
       if (statusEl) {
-        statusEl.textContent = `Backed off for ${remaining}s (likely 429/CDN). Use Original Image or wait.`;
+        statusEl.textContent = `Backed off for ${remaining}s (likely 429/CDN). Use Original Flickr / Image link or wait.`;
       }
       setBtn(`RETRY (${remaining}s)`, true, true);
     };
