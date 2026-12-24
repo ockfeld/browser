@@ -62,9 +62,12 @@ const loadMoreBtn = document.getElementById("loadMoreBtn");
 const msGothicBtn = document.getElementById("msGothicBtn");
 const FONT_STORAGE_KEY = "ockfeld_ms_gothic_enabled";
 
+const THUMB_MANIFEST_URL = "./thumbs-manifest.json";
+let THUMB_MANIFEST = {};
+
 const SPOT_BACKOFF_MS = 45000;
 const SPOT_STEP_DEBOUNCE_MS = 1000;
-const SPOT_DWELL_LOAD_MS = 2500;
+const SPOT_DWELL_LOAD_MS = 1500;
 const MIN_IMG_GAP_MS = 2000;
 
 const urlBackoffUntil = new Map();
@@ -175,6 +178,32 @@ function safeUrl(u) {
   } catch {
     return "";
   }
+}
+
+async function loadThumbManifest(url = THUMB_MANIFEST_URL) {
+  try {
+    const res = await fetch(url, { cache: "no-cache" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && typeof data === "object") {
+      THUMB_MANIFEST = data;
+    }
+  } catch {
+    // Offline file:// or missing manifest: fall back to remote URLs
+  }
+}
+
+function getSpotlightCandidates(item) {
+  const candidates = [];
+  const localRaw = THUMB_MANIFEST[String(item?.id ?? "")];
+  const localUrl = safeUrl(localRaw);
+  const remoteUrl = safeUrl(item?.img);
+
+  if (localUrl) candidates.push({ url: localUrl, source: "local" });
+  if (remoteUrl && remoteUrl !== localUrl) {
+    candidates.push({ url: remoteUrl, source: "flickr" });
+  }
+  return candidates;
 }
 
 function formatDesc(text) {
@@ -310,9 +339,10 @@ function preloadImage(url) {
   pre.src = safe;
 }
 
-function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token, autoLoad = true) {
-  if (!imgEl || !imgUrl) return;
+function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, autoLoad = true) {
+  if (!imgEl || !Array.isArray(sources) || !sources.length) return;
 
+  let sourceIdx = 0;
   let attempts = 0;
   let cooldownTimer = null;
 
@@ -330,53 +360,58 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token, auto
     retryBtn.style.display = visible ? "inline-block" : "none";
   };
 
-  const startCooldownUi = (sec) => {
+  const startCooldownUi = (url, sec) => {
     clearCooldown();
     let remaining = sec;
-    if (statusEl) {
-      statusEl.textContent = `Backed off for ${remaining}s (likely 429/CDN). Use Original Image or wait.`;
-    }
-    setBtn(`RETRY (${remaining}s)`, true, true);
+    const renderMsg = () => {
+      if (statusEl) {
+        statusEl.textContent = `Backed off for ${remaining}s (likely 429/CDN). Use Original Image or wait.`;
+      }
+      setBtn(`RETRY (${remaining}s)`, true, true);
+    };
+    renderMsg();
 
     cooldownTimer = setInterval(() => {
       if (token !== spotToken) {
         clearCooldown();
         return;
       }
-      remaining = getUrlBackoffRemainingSec(imgUrl);
+      remaining = getUrlBackoffRemainingSec(url);
       if (remaining <= 0) {
         clearCooldown();
         if (statusEl) statusEl.textContent = "Cooldown finished. Ready to retry.";
         setBtn("RETRY IMAGE", false, true);
         return;
       }
-      if (statusEl) {
-        statusEl.textContent = `Backed off for ${remaining}s (likely 429/CDN). Use Original Image or wait.`;
-      }
-      setBtn(`RETRY (${remaining}s)`, true, true);
+      renderMsg();
     }, 1000);
   };
 
   const executeLoad = (force = false) => {
     if (token !== spotToken) return;
+    const entry = sources[sourceIdx] || sources[sources.length - 1];
+    const imgUrl = entry.url;
+    const isRemote = entry.source === "flickr";
 
-    const remainingSec = force ? 0 : getUrlBackoffRemainingSec(imgUrl);
+    const remainingSec = (isRemote && !force) ? getUrlBackoffRemainingSec(imgUrl) : 0;
     if (remainingSec > 0) {
-      startCooldownUi(remainingSec);
+      startCooldownUi(imgUrl, remainingSec);
       return;
     }
 
     clearCooldown();
     attempts += 1;
-    nextAllowedImgAt = Date.now() + MIN_IMG_GAP_MS;
+    if (isRemote) {
+      nextAllowedImgAt = Date.now() + MIN_IMG_GAP_MS;
+    }
 
     imgEl.onload = null;
     imgEl.onerror = null;
 
     if (statusEl) {
-      statusEl.textContent = attempts > 1
-        ? `Retrying image (attempt ${attempts})...`
-        : "Loading image...";
+      statusEl.textContent = isRemote
+        ? (attempts > 1 ? `Retrying Flickr image (attempt ${attempts})...` : "Loading Flickr image...")
+        : "Loading local thumbnail...";
     }
     setBtn("LOADING...", true, true);
 
@@ -388,8 +423,8 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token, auto
       imgEl.onload = null;
       imgEl.onerror = null;
       clearCooldown();
-      urlBackoffUntil.delete(imgUrl);
-      if (statusEl) statusEl.textContent = "";
+      if (isRemote) urlBackoffUntil.delete(imgUrl);
+      if (statusEl) statusEl.textContent = isRemote ? "" : "Local thumbnail";
       setBtn("RELOAD IMAGE", false, true);
     };
 
@@ -397,8 +432,20 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token, auto
       if (token !== spotToken) return;
       imgEl.onload = null;
       imgEl.onerror = null;
-      recordUrlBackoff(imgUrl, SPOT_BACKOFF_MS);
-      startCooldownUi(Math.ceil(SPOT_BACKOFF_MS / 1000));
+
+      if (!isRemote && sourceIdx + 1 < sources.length) {
+        sourceIdx += 1;
+        scheduleLoad(false, 0);
+        return;
+      }
+
+      if (isRemote) {
+        recordUrlBackoff(imgUrl, SPOT_BACKOFF_MS);
+        startCooldownUi(imgUrl, Math.ceil(SPOT_BACKOFF_MS / 1000));
+      } else {
+        if (statusEl) statusEl.textContent = "Failed to load local thumbnail.";
+        setBtn("RETRY IMAGE", false, true);
+      }
     };
 
     imgEl.removeAttribute("src");
@@ -411,10 +458,18 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token, auto
 
   const scheduleLoad = (force = false, dwellMs = SPOT_DWELL_LOAD_MS) => {
     if (token !== spotToken) return;
+    const entry = sources[sourceIdx] || sources[sources.length - 1];
+    const isRemote = entry.source === "flickr";
 
-    const remainingSec = force ? 0 : getUrlBackoffRemainingSec(imgUrl);
+    if (!isRemote || force) {
+      cancelScheduledLoads();
+      executeLoad(force);
+      return;
+    }
+
+    const remainingSec = getUrlBackoffRemainingSec(entry.url);
     if (remainingSec > 0) {
-      startCooldownUi(remainingSec);
+      startCooldownUi(entry.url, remainingSec);
       return;
     }
 
@@ -453,18 +508,24 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token, auto
   };
 
   if (retryBtn) {
-    retryBtn.onclick = () => scheduleLoad(true, 0);
+    retryBtn.onclick = () => {
+      sourceIdx = sources.length - 1;
+      scheduleLoad(true, 0);
+    };
   }
 
   imgEl.removeAttribute("src");
 
-  const initialBackoffSec = getUrlBackoffRemainingSec(imgUrl);
-  if (initialBackoffSec > 0) {
-    startCooldownUi(initialBackoffSec);
-    return;
+  const firstEntry = sources[0];
+  if (firstEntry.source === "flickr") {
+    const initialBackoffSec = getUrlBackoffRemainingSec(firstEntry.url);
+    if (initialBackoffSec > 0) {
+      startCooldownUi(firstEntry.url, initialBackoffSec);
+      return;
+    }
   }
 
-  if (statusEl) statusEl.textContent = "Click Load Image to fetch from Flickr.";
+  if (statusEl) statusEl.textContent = "Click Load Image to fetch.";
   setBtn("LOAD IMAGE", false, true);
 
   if (autoLoad) {
@@ -483,6 +544,7 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
 
   const pageUrl = safeUrl(item.page);
   const imgUrl = safeUrl(item.img);
+  const sources = getSpotlightCandidates(item);
   const spotTitle = plainText(item.title) || plainText(item.id) || "Untitled";
   const posLabel = spotIndex >= 0 ? `${spotIndex + 1} / ${view.length}` : "";
 
@@ -497,7 +559,7 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
       </div>
     </div>
     <div class="spot-main">
-      ${imgUrl ? `
+      ${sources.length ? `
         <div class="spot-media">
           <img id="spotImg" alt="${esc(spotTitle)}">
           <div class="spot-img-status">
@@ -519,12 +581,12 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
       ${imgUrl ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener noreferrer">Original Image</a>` : ""}
     </div>`;
 
-  if (imgUrl) {
+  if (sources.length) {
     setSpotlightImage(
       spotlight.querySelector("#spotImg"),
       spotlight.querySelector("#retrySpotImg"),
       spotlight.querySelector("#spotImgStatus"),
-      imgUrl,
+      sources,
       spotTitle,
       token,
       true
@@ -606,6 +668,7 @@ try {
 
 initAlbums();
 applyView();
+loadThumbManifest();
 </script>
 </body>
 </html>
