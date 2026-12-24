@@ -49,7 +49,7 @@ body {
 
 .titlebar {
   background-color: var(--cobalt-deep);
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0nMTIwJyBoZWlnaHQ9JzYwJyB2aWV3Qm94PScwIDAgMTIwIDYwJyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnPjxwYXRoIGQ9J00zMCAzMGMwLTQgMy41LTcgNy41LTcgNS41IDAgOS41IDQuNSA5LjUgMTAgMCA3LjUtNi41IDEzLTE0IDEzLTkuNSAwLTE3LTgtMTctMTcuNSAwLTExLjUgMTAtMjAuNSAyMS41LTIwLjUnIGZpbGw9J25vbmUnIHN0cm9rZT0nI2M4ZDJmZicgc3Ryb2tlLW9wYWNpdHk9JzAuNDUnIHN0cm9rZS13aWR0aD0nMi40JyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNOTAgMzJjMC0zLjUgMy02IDYuNS02IDQuNSAwIDggNCA4IDguNSAwIDYuNS01LjUgMTEtMTIgMTEtOCAwLTE0LjUtNi41LTE0LjUtMTQuNSAwLTkuNSA4LjUtMTcuNSAxOC0xNy41JyBmaWxsPSdub25lJyBzdHJva2U9JyM4NTkyZTgnIHN0cm9rZS1vcGFjaXR5PScwLjQnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48L3N2Zz4=");
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0nMTIwJyBoZWlnaHQ9JzYwJyB2aWV3Qm94PScwIDAgMTIwIDYwJyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnPjxwYXRoIGQ9J00zMCAzMGMwLTQgMy41LTcgNy41LTcgNS41IDAgOS41IDQuNSA5LjUgMTAgMCA3LjUtNi41IDEzLTE0IDEzLTkuNSAwLTE3LTgtMTctMTcuNSAwLTExLjUgMTAtMjAuNSAyMS41LTIwLjUnIGZpbGw9J25vbmUnIHN0cm9rZT0nI2M4ZDJmZicgc3Ryb2tlLW9wYWNpdHk9JzAuNDUnIHN0cm9rZS13aWR0aD0nMi40JyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNOTAgMzJjMC0zLjUgMy02IDYuNS02IDQuNSAwIDggNCA4IDguNSAwIDYuNS01LjUgMTEtMTItMTEtOCAwLTE0LjUtNi41LTE0LjUtMTQuNSAwLTkuNSA4LjUtMTcuNSAxOC0xNy41JyBmaWxsPSdub25lJyBzdHJva2U9JyM4NTkyZTgnIHN0cm9rZS1vcGFjaXR5PScwLjQnIHN0cm9rZS13aWR0aD0nMi4yJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48L3N2Zz4=");
   color: #fffdf7;
   font-size: 16px;
   font-weight: bold;
@@ -121,9 +121,10 @@ button:hover {
 
 #spotlight {
   display: none;
+  position: relative;
   background: #fdf2e0;
   border-bottom: 3px solid var(--tangerine);
-  padding: 16px 20px;
+  padding: 16px 20px 38px;
 }
 
 #spotlight img {
@@ -146,6 +147,20 @@ button:hover {
   margin-bottom: 10px;
   font-weight: bold;
   color: var(--cobalt-deep);
+}
+
+.spot-links {
+  position: absolute;
+  right: 20px;
+  bottom: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 11px;
+}
+
+.spot-links a {
+  font-size: inherit;
 }
 
 .table-wrap {
@@ -246,7 +261,12 @@ a:hover {
   }
 
   #spotlight {
-    padding: 12px 14px;
+    padding: 12px 14px 36px;
+  }
+
+  .spot-links {
+    right: 14px;
+    bottom: 10px;
   }
 
   #spotlight img {
