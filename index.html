@@ -60,6 +60,11 @@ const loadMoreBtn = document.getElementById("loadMoreBtn");
 const msGothicBtn = document.getElementById("msGothicBtn");
 const FONT_STORAGE_KEY = "ockfeld_ms_gothic_enabled";
 
+const SPOT_BACKOFF_MS = 45000;
+const SPOT_STEP_DEBOUNCE_MS = 300;
+const urlBackoffUntil = new Map();
+let lastSpotStepAt = 0;
+
 let spotIndex = -1;
 let spotKeyBound = false;
 let spotToken = 0;
@@ -70,8 +75,28 @@ function closeSpotlight() {
   spotIndex = -1;
 }
 
+function getUrlBackoffRemainingSec(url) {
+  const until = urlBackoffUntil.get(url);
+  if (!until) return 0;
+  const remainingMs = until - Date.now();
+  if (remainingMs <= 0) {
+    urlBackoffUntil.delete(url);
+    return 0;
+  }
+  return Math.ceil(remainingMs / 1000);
+}
+
+function recordUrlBackoff(url, durationMs = SPOT_BACKOFF_MS) {
+  if (!url) return;
+  urlBackoffUntil.set(url, Date.now() + durationMs);
+}
+
 function stepSpotlight(delta, scrollMode = "if-below") {
   if (!view.length || spotIndex < 0) return;
+  const now = Date.now();
+  if (now - lastSpotStepAt < SPOT_STEP_DEBOUNCE_MS) return;
+  lastSpotStepAt = now;
+
   const nextIdx = (spotIndex + delta + view.length) % view.length;
   openSpotlight(view[nextIdx], nextIdx, scrollMode);
 }
@@ -269,6 +294,14 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token, auto
   if (!imgEl || !imgUrl) return;
 
   let attempts = 0;
+  let cooldownTimer = null;
+
+  const clearCooldown = () => {
+    if (cooldownTimer) {
+      clearInterval(cooldownTimer);
+      cooldownTimer = null;
+    }
+  };
 
   const setBtn = (label, disabled, visible = true) => {
     if (!retryBtn) return;
@@ -277,8 +310,43 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token, auto
     retryBtn.style.display = visible ? "inline-block" : "none";
   };
 
-  const startLoad = () => {
+  const startCooldownUi = (sec) => {
+    clearCooldown();
+    let remaining = sec;
+    if (statusEl) {
+      statusEl.textContent = `Backed off for ${remaining}s (likely 429/CDN). Use Original Image or wait.`;
+    }
+    setBtn(`RETRY (${remaining}s)`, true, true);
+
+    cooldownTimer = setInterval(() => {
+      if (token !== spotToken) {
+        clearCooldown();
+        return;
+      }
+      remaining = getUrlBackoffRemainingSec(imgUrl);
+      if (remaining <= 0) {
+        clearCooldown();
+        if (statusEl) statusEl.textContent = "Cooldown finished. Ready to retry.";
+        setBtn("RETRY IMAGE", false, true);
+        return;
+      }
+      if (statusEl) {
+        statusEl.textContent = `Backed off for ${remaining}s (likely 429/CDN). Use Original Image or wait.`;
+      }
+      setBtn(`RETRY (${remaining}s)`, true, true);
+    }, 1000);
+  };
+
+  const startLoad = (force = false) => {
     if (token !== spotToken) return;
+
+    const remainingSec = force ? 0 : getUrlBackoffRemainingSec(imgUrl);
+    if (remainingSec > 0) {
+      startCooldownUi(remainingSec);
+      return;
+    }
+
+    clearCooldown();
     attempts += 1;
 
     imgEl.onload = null;
@@ -298,6 +366,8 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token, auto
       if (token !== spotToken) return;
       imgEl.onload = null;
       imgEl.onerror = null;
+      clearCooldown();
+      urlBackoffUntil.delete(imgUrl);
       if (statusEl) statusEl.textContent = "";
       setBtn("RELOAD IMAGE", false, true);
     };
@@ -306,10 +376,8 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token, auto
       if (token !== spotToken) return;
       imgEl.onload = null;
       imgEl.onerror = null;
-      if (statusEl) {
-        statusEl.textContent = "Failed to load (likely 429/CDN). Wait a moment or use Original Image.";
-      }
-      setBtn("RETRY IMAGE", false, true);
+      recordUrlBackoff(imgUrl, SPOT_BACKOFF_MS);
+      startCooldownUi(Math.ceil(SPOT_BACKOFF_MS / 1000));
     };
 
     imgEl.removeAttribute("src");
@@ -321,15 +389,22 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token, auto
   };
 
   if (retryBtn) {
-    retryBtn.onclick = startLoad;
+    retryBtn.onclick = () => startLoad(true);
   }
 
   imgEl.removeAttribute("src");
+
+  const initialBackoffSec = getUrlBackoffRemainingSec(imgUrl);
+  if (initialBackoffSec > 0) {
+    startCooldownUi(initialBackoffSec);
+    return;
+  }
+
   if (statusEl) statusEl.textContent = "Click Load Image to fetch from Flickr.";
   setBtn("LOAD IMAGE", false, true);
 
   if (autoLoad) {
-    startLoad();
+    startLoad(false);
   }
 }
 
