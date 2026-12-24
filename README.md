@@ -1,12 +1,12 @@
 # FLICKR-BROWSER
 
-A standalone, zero-dependency web index and JSON mirror of my public Flickr photography and media archive (**6,136 items** across **161 albums**), built and assembled as a platform-independent catalog[cite: 5].
+A standalone, zero-dependency web index and JSON mirror of my public Flickr photography and media archive (**6,136 items** across **161 albums**), built and assembled as a platform-independent catalog
 
 ## Status
 
 **Active archive mirror.**
 
-This repository serves as a self-contained static frontend for browsing, searching, and shuffling my full public catalog independently of Flickr's interface or API limits[cite: 5].
+This repository serves as a self-contained static frontend for browsing, searching, and shuffling my full public catalog independently of Flickr's interface or API limits
 
 ## Project Structure
 
@@ -24,8 +24,8 @@ This repository serves as a self-contained static frontend for browsing, searchi
 - **LIVE ARCHIVE:** [https://ockfeld.github.io/browser/](https://ockfeld.github.io/browser/)
 - **REPOSITORY:** [https://github.com/ockfeld/browser](https://github.com/ockfeld/browser)
 - **FLICKR STREAM:** [https://www.flickr.com/photos/185082625@N02/](https://www.flickr.com/photos/185082625@N02/)
-- **Features:** Search titles, descriptions, IDs, and all 161 albums; sort by date, views, or favorites; use **Deep Shuffle** and `PREV`/`NEXT` spotlight navigation (only snapping up if scrolled below the viewer); preload neighboring images with request-token guards and automatic/manual retry; and toggle a site-wide **MS GOTHIC** font switch (persisted in `localStorage`)[cite: 2, 4, 5].
-- **Design:** Classic 2007/2008 fonts paired with a cobalt, periwinkle, terracotta, and cream theme with SVG spiral accents, plus OS-supplied MS Gothic with `MS-Gothic.woff2` fallback and a 3-column footer bar[cite: 3, 4, 5].
+- **Features:** Search titles, descriptions, IDs, and all 161 albums; sort by date, views, or favorites; use **Deep Shuffle** and `PREV`/`NEXT` spotlight navigation (only snapping up if scrolled below the viewer); preload neighboring images with request-token guards and automatic/manual retry; and toggle a site-wide **MS GOTHIC** font switch (persisted in `localStorage`)
+- **Design:** Classic 2007/2008 fonts paired with a cobalt, periwinkle, terracotta, and cream theme with SVG spiral accents, plus OS-supplied MS Gothic with `MS-Gothic.woff2` fallback and a 3-column footer bar
 
 ## License
 
