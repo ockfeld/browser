@@ -61,7 +61,6 @@ const loadMoreBtn = document.getElementById("loadMoreBtn");
 const msGothicBtn = document.getElementById("msGothicBtn");
 const FONT_STORAGE_KEY = "ockfeld_ms_gothic_enabled";
 
-
 let spotIndex = -1;
 let spotKeyBound = false;
 let spotToken = 0;
@@ -270,10 +269,25 @@ function preloadImage(url) {
 function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token) {
   if (!imgEl || !imgUrl) return;
 
+  let cooldownTimer = null;
+
+  const clearCooldown = () => {
+    if (cooldownTimer) {
+      clearInterval(cooldownTimer);
+      cooldownTimer = null;
+    }
+  };
+
   const loadPlain = () => {
     if (token !== spotToken) return;
+    clearCooldown();
+
     if (statusEl) statusEl.textContent = "Loading image...";
-    if (retryBtn) retryBtn.style.display = "none";
+    if (retryBtn) {
+      retryBtn.disabled = false;
+      retryBtn.textContent = "RETRY IMAGE";
+      retryBtn.style.display = "none";
+    }
 
     imgEl.decoding = "async";
     imgEl.alt = title;
@@ -282,16 +296,68 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token) {
       if (token !== spotToken) return;
       imgEl.onload = null;
       imgEl.onerror = null;
+      clearCooldown();
       if (statusEl) statusEl.textContent = "";
       if (retryBtn) retryBtn.style.display = "none";
     };
 
-    imgEl.onerror = () => {
+    imgEl.onerror = async () => {
       if (token !== spotToken) return;
       imgEl.onload = null;
       imgEl.onerror = null;
+
+      let is429 = false;
+      let retryAfterSec = 15;
+
+      try {
+        const res = await fetch(imgUrl, { cache: "no-store", mode: "cors" });
+        if (res.status === 429) {
+          is429 = true;
+          const ra = res.headers.get("Retry-After");
+          const parsed = ra ? Number(ra) : NaN;
+          if (Number.isFinite(parsed) && parsed > 0) {
+            retryAfterSec = Math.min(Math.ceil(parsed), 120);
+          }
+        }
+      } catch {
+        // CORS or network error; fall back to generic failure UI
+      }
+
+      if (token !== spotToken) return;
+
+      if (is429) {
+        if (statusEl) {
+          statusEl.textContent = `Rate limited (429) — wait ${retryAfterSec}s before retrying.`;
+        }
+        if (retryBtn) {
+          retryBtn.style.display = "inline-block";
+          retryBtn.disabled = true;
+          let remaining = retryAfterSec;
+          retryBtn.textContent = `RETRY (${remaining}s)`;
+          cooldownTimer = setInterval(() => {
+            if (token !== spotToken) {
+              clearCooldown();
+              return;
+            }
+            remaining -= 1;
+            if (remaining <= 0) {
+              clearCooldown();
+              retryBtn.disabled = false;
+              retryBtn.textContent = "RETRY IMAGE";
+            } else {
+              retryBtn.textContent = `RETRY (${remaining}s)`;
+            }
+          }, 1000);
+        }
+        return;
+      }
+
       if (statusEl) statusEl.textContent = "Image failed to load.";
-      if (retryBtn) retryBtn.style.display = "inline-block";
+      if (retryBtn) {
+        retryBtn.disabled = false;
+        retryBtn.textContent = "RETRY IMAGE";
+        retryBtn.style.display = "inline-block";
+      }
     };
 
     imgEl.src = imgUrl;
@@ -300,7 +366,6 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token) {
   if (retryBtn) retryBtn.onclick = loadPlain;
   loadPlain();
 }
-
 
 function openSpotlight(item, index = -1, scrollMode = "start") {
   if (!item) return;
@@ -356,11 +421,6 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
       spotTitle,
       token
     );
-  }
-
-  if (view.length > 1 && spotIndex >= 0) {
-    preloadImage(view[(spotIndex - 1 + view.length) % view.length]?.img);
-    preloadImage(view[(spotIndex + 1) % view.length]?.img);
   }
 
   document.getElementById("closeSpot").onclick = closeSpotlight;
