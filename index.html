@@ -178,21 +178,22 @@ function shuffleInPlace(arr) {
 function openSpotlight(item) {
   const pageUrl = safeUrl(item.page);
   const imgUrl = safeUrl(item.img);
+  const spotTitle = plainText(item.title) || plainText(item.id) || "Untitled";
 
   spotlight.style.display = "block";
   spotlight.innerHTML = `
     <div class="spot-top">
-	<div class="desc-cell">${formatDesc(item.desc || "")}</div>
+      <span>${esc(spotTitle)}</span>
       <button type="button" id="closeSpot">CLOSE</button>
     </div>
     <div class="spot-main">
-      ${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(item.title || "")}">` : ""}
+      ${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(spotTitle)}">` : ""}
       <div class="spot-meta">
         <div><strong>ID:</strong> ${esc(item.id)}</div>
         <div><strong>Taken:</strong> ${esc(item.taken)}</div>
         <div><strong>Album:</strong> ${esc(item.album)}</div>
         <div><strong>Views:</strong> ${Number(item.views) || 0} | <strong>Faves:</strong> ${Number(item.faves) || 0}</div>
-        <div class="desc-cell">${esc(item.desc || "")}</div>
+        <div class="desc-cell">${formatDesc(item.desc || "")}</div>
       </div>
     </div>
     <div class="spot-links">
@@ -260,4 +261,5 @@ applyView();
 </script>
 </body>
 </html>
+
 
