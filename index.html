@@ -55,6 +55,45 @@ const counter = document.getElementById("counter");
 const spotlight = document.getElementById("spotlight");
 const loadMoreBtn = document.getElementById("loadMoreBtn");
 
+let spotIndex = -1;
+let spotKeyBound = false;
+
+function closeSpotlight() {
+  spotlight.style.display = "none";
+  spotIndex = -1;
+}
+
+function stepSpotlight(delta) {
+  if (!view.length || spotIndex < 0) return;
+  const nextIdx = (spotIndex + delta + view.length) % view.length;
+  openSpotlight(view[nextIdx], nextIdx);
+}
+
+function ensureSpotlightKeys() {
+  if (spotKeyBound) return;
+  spotKeyBound = true;
+
+  document.addEventListener("keydown", e => {
+    if (spotlight.style.display === "none" || !spotlight.innerHTML) return;
+
+    const tag = document.activeElement?.tagName;
+    if (e.key !== "Escape" && (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA")) {
+      return;
+    }
+
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeSpotlight();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      stepSpotlight(-1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      stepSpotlight(1);
+    }
+  });
+}
+
 function esc(v) {
   return String(v ?? "").replace(/[&<>"']/g, c => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -182,16 +221,26 @@ function plainText(v) {
   return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
 }
 
-function openSpotlight(item) {
+function openSpotlight(item, index = -1) {
+  if (!item) return;
+
+  const resolvedIndex = index >= 0 ? index : view.indexOf(item);
+  spotIndex = resolvedIndex;
+
   const pageUrl = safeUrl(item.page);
   const imgUrl = safeUrl(item.img);
   const spotTitle = plainText(item.title) || plainText(item.id) || "Untitled";
+  const posLabel = spotIndex >= 0 ? `${spotIndex + 1} / ${view.length}` : "";
 
   spotlight.style.display = "block";
   spotlight.innerHTML = `
     <div class="spot-top">
-      <span>${esc(spotTitle)}</span>
-      <button type="button" id="closeSpot">CLOSE</button>
+      <span>${esc(spotTitle)}${posLabel ? ` <small>(${esc(posLabel)})</small>` : ""}</span>
+      <div class="spot-nav">
+        <button type="button" id="prevSpot" ${view.length < 2 ? "disabled" : ""}>PREV</button>
+        <button type="button" id="nextSpot" ${view.length < 2 ? "disabled" : ""}>NEXT</button>
+        <button type="button" id="closeSpot">CLOSE</button>
+      </div>
     </div>
     <div class="spot-main">
       ${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(spotTitle)}">` : ""}
@@ -207,8 +256,12 @@ function openSpotlight(item) {
       ${pageUrl ? `<a href="${esc(pageUrl)}" target="_blank" rel="noopener noreferrer">Flickr Page</a>` : ""}
       ${imgUrl ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener noreferrer">Original Image</a>` : ""}
     </div>`;
-  document.getElementById("closeSpot").onclick = () => { spotlight.style.display = "none"; };
 
+  document.getElementById("closeSpot").onclick = closeSpotlight;
+  document.getElementById("prevSpot").onclick = () => stepSpotlight(-1);
+  document.getElementById("nextSpot").onclick = () => stepSpotlight(1);
+
+  ensureSpotlightKeys();
   spotlight.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
