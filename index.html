@@ -263,7 +263,6 @@ function preloadImage(url) {
   const safe = safeUrl(url);
   if (!safe) return;
   const pre = new Image();
-  pre.referrerPolicy = "no-referrer";
   pre.decoding = "async";
   pre.src = safe;
 }
@@ -271,15 +270,12 @@ function preloadImage(url) {
 function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token) {
   if (!imgEl || !imgUrl) return;
 
-  let retried = false;
-
-  const startLoad = (bustCache = false) => {
+  const loadPlain = () => {
     if (token !== spotToken) return;
-    if (statusEl) statusEl.textContent = bustCache ? "Retrying image..." : "Loading image...";
+    if (statusEl) statusEl.textContent = "Loading image...";
     if (retryBtn) retryBtn.style.display = "none";
 
     imgEl.decoding = "async";
-    imgEl.referrerPolicy = "no-referrer";
     imgEl.alt = title;
 
     imgEl.onload = () => {
@@ -294,34 +290,17 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token) {
       if (token !== spotToken) return;
       imgEl.onload = null;
       imgEl.onerror = null;
-
-      if (!retried) {
-        retried = true;
-        startLoad(true);
-        return;
-      }
-
       if (statusEl) statusEl.textContent = "Image failed to load.";
       if (retryBtn) retryBtn.style.display = "inline-block";
     };
 
-    if (bustCache) {
-      const sep = imgUrl.includes("?") ? "&" : "?";
-      imgEl.src = `${imgUrl}${sep}_retry=${Date.now()}`;
-    } else {
-      imgEl.src = imgUrl;
-    }
+    imgEl.src = imgUrl;
   };
 
-  if (retryBtn) {
-    retryBtn.onclick = () => {
-      retried = false;
-      startLoad(true);
-    };
-  }
-
-  startLoad(false);
+  if (retryBtn) retryBtn.onclick = loadPlain;
+  loadPlain();
 }
+
 
 function openSpotlight(item, index = -1, scrollMode = "start") {
   if (!item) return;
