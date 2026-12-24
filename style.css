@@ -81,6 +81,11 @@ body {
   z-index: 1;
 }
 
+body.font-ms-gothic .titlebar,
+body.font-ms-gothic .titlebar > span {
+  font-weight: normal;
+}
+
 #counter {
   background: var(--terracotta);
   color: #fffdf7;
