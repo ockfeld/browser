@@ -15,6 +15,13 @@
 html, body {
   max-width: 100%;
   overflow-x: clip;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and old Edge */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera, Edge */
 }
 
 body {
@@ -146,6 +153,12 @@ button:hover {
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and old Edge */
+}
+
+.table-wrap::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera, Edge */
 }
 
 table {
