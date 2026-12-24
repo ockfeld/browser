@@ -57,8 +57,10 @@ const loadMoreBtn = document.getElementById("loadMoreBtn");
 
 let spotIndex = -1;
 let spotKeyBound = false;
+let spotToken = 0;
 
 function closeSpotlight() {
+  spotToken++;
   spotlight.style.display = "none";
   spotIndex = -1;
 }
@@ -80,7 +82,6 @@ function ensureSpotlightKeys() {
     if (e.key !== "Escape" && (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA")) {
       return;
     }
-	
 
     if (e.key === "Escape") {
       e.preventDefault();
@@ -92,7 +93,6 @@ function ensureSpotlightKeys() {
       e.preventDefault();
       stepSpotlight(1, "if-below");
     }
-	
   });
 }
 
@@ -228,7 +228,6 @@ function scrollSpotlightIfNeeded(mode = "start") {
 
   if (mode === "if-below") {
     const rect = spotlight.getBoundingClientRect();
-    // Only snap up if the top of the spotlight is below the visible viewport
     if (rect.top > window.innerHeight) {
       spotlight.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -238,9 +237,74 @@ function scrollSpotlightIfNeeded(mode = "start") {
   spotlight.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function preloadImage(url) {
+  const safe = safeUrl(url);
+  if (!safe) return;
+  const pre = new Image();
+  pre.referrerPolicy = "no-referrer";
+  pre.decoding = "async";
+  pre.src = safe;
+}
+
+function setSpotlightImage(imgEl, retryBtn, statusEl, imgUrl, title, token) {
+  if (!imgEl || !imgUrl) return;
+
+  let retried = false;
+
+  const startLoad = (bustCache = false) => {
+    if (token !== spotToken) return;
+    if (statusEl) statusEl.textContent = bustCache ? "Retrying image..." : "Loading image...";
+    if (retryBtn) retryBtn.style.display = "none";
+
+    imgEl.decoding = "async";
+    imgEl.referrerPolicy = "no-referrer";
+    imgEl.alt = title;
+
+    imgEl.onload = () => {
+      if (token !== spotToken) return;
+      imgEl.onload = null;
+      imgEl.onerror = null;
+      if (statusEl) statusEl.textContent = "";
+      if (retryBtn) retryBtn.style.display = "none";
+    };
+
+    imgEl.onerror = () => {
+      if (token !== spotToken) return;
+      imgEl.onload = null;
+      imgEl.onerror = null;
+
+      if (!retried) {
+        retried = true;
+        startLoad(true);
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = "Image failed to load.";
+      if (retryBtn) retryBtn.style.display = "inline-block";
+    };
+
+    if (bustCache) {
+      const sep = imgUrl.includes("?") ? "&" : "?";
+      imgEl.src = `${imgUrl}${sep}_retry=${Date.now()}`;
+    } else {
+      imgEl.src = imgUrl;
+    }
+  };
+
+  if (retryBtn) {
+    retryBtn.onclick = () => {
+      retried = false;
+      startLoad(true);
+    };
+  }
+
+  startLoad(false);
+}
+
 function openSpotlight(item, index = -1, scrollMode = "start") {
   if (!item) return;
 
+  const token = ++spotToken;
   const resolvedIndex = index >= 0 ? index : view.indexOf(item);
   spotIndex = resolvedIndex;
 
@@ -260,7 +324,15 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
       </div>
     </div>
     <div class="spot-main">
-      ${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(spotTitle)}">` : ""}
+      ${imgUrl ? `
+        <div class="spot-media">
+          <img id="spotImg" alt="${esc(spotTitle)}">
+          <div class="spot-img-status">
+            <span id="spotImgStatus"></span>
+            <button type="button" id="retrySpotImg" style="display:none;">RETRY IMAGE</button>
+          </div>
+        </div>
+      ` : ""}
       <div class="spot-meta">
         <div><strong>ID:</strong> ${esc(item.id)}</div>
         <div><strong>Taken:</strong> ${esc(item.taken)}</div>
@@ -274,12 +346,26 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
       ${imgUrl ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener noreferrer">Original Image</a>` : ""}
     </div>`;
 
-  document.getElementById("closeSpot").onclick = closeSpotlight;
-  document.getElementById("prevSpot").onclick = () => stepSpotlight(-1);
-  document.getElementById("nextSpot").onclick = () => stepSpotlight(1);
+  if (imgUrl) {
+    setSpotlightImage(
+      spotlight.querySelector("#spotImg"),
+      spotlight.querySelector("#retrySpotImg"),
+      spotlight.querySelector("#spotImgStatus"),
+      imgUrl,
+      spotTitle,
+      token
+    );
+  }
+
+  if (view.length > 1 && spotIndex >= 0) {
+    preloadImage(view[(spotIndex - 1 + view.length) % view.length]?.img);
+    preloadImage(view[(spotIndex + 1) % view.length]?.img);
+  }
+
   document.getElementById("closeSpot").onclick = closeSpotlight;
   document.getElementById("prevSpot").onclick = () => stepSpotlight(-1, "if-below");
   document.getElementById("nextSpot").onclick = () => stepSpotlight(1, "if-below");
+
   ensureSpotlightKeys();
   scrollSpotlightIfNeeded(scrollMode);
 }
