@@ -195,7 +195,8 @@ async function loadThumbManifest(url = THUMB_MANIFEST_URL) {
 
 function getSpotlightCandidates(item) {
   const candidates = [];
-  const localRaw = THUMB_MANIFEST[String(item?.id ?? "")];
+  const idKey = String(item?.id ?? "");
+  const localRaw = THUMB_MANIFEST[idKey] || THUMB_MANIFEST[idKey.replace(/[^a-zA-Z0-9_-]/g, "_")];
   const localUrl = safeUrl(localRaw);
   const remoteUrl = safeUrl(item?.img);
 
@@ -331,14 +332,6 @@ function scrollSpotlightIfNeeded(mode = "start") {
   spotlight.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function preloadImage(url) {
-  const safe = safeUrl(url);
-  if (!safe) return;
-  const pre = new Image();
-  pre.decoding = "async";
-  pre.src = safe;
-}
-
 function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, autoLoad = true) {
   if (!imgEl || !Array.isArray(sources) || !sources.length) return;
 
@@ -365,7 +358,7 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, aut
     let remaining = sec;
     const renderMsg = () => {
       if (statusEl) {
-        statusEl.textContent = `Backed off for ${remaining}s (likely 429/CDN). Use Original Flickr / Image link or wait.`;
+        statusEl.textContent = `Backed off for ${remaining}s (likely 429/CDN). Use Original Image link or wait.`;
       }
       setBtn(`RETRY (${remaining}s)`, true, true);
     };
@@ -424,7 +417,7 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, aut
       imgEl.onerror = null;
       clearCooldown();
       if (isRemote) urlBackoffUntil.delete(imgUrl);
-      if (statusEl) statusEl.textContent = isRemote ? "" : "Local thumbnail";
+      if (statusEl) statusEl.textContent = isRemote ? "Remote Flickr fallback" : "Local thumbnail";
       setBtn("RELOAD IMAGE", false, true);
     };
 
@@ -509,7 +502,6 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, aut
 
   if (retryBtn) {
     retryBtn.onclick = () => {
-      sourceIdx = sources.length - 1;
       scheduleLoad(true, 0);
     };
   }
@@ -529,7 +521,7 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, aut
   setBtn("LOAD IMAGE", false, true);
 
   if (autoLoad) {
-    scheduleLoad(false, SPOT_DWELL_LOAD_MS);
+    scheduleLoad(false, firstEntry.source === "local" ? 0 : SPOT_DWELL_LOAD_MS);
   }
 }
 
@@ -543,7 +535,7 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
   spotIndex = resolvedIndex;
 
   const pageUrl = safeUrl(item.page);
-  const imgUrl = safeUrl(item.img);
+  const originalUrl = safeUrl(item.originalUrl || item.img);
   const sources = getSpotlightCandidates(item);
   const spotTitle = plainText(item.title) || plainText(item.id) || "Untitled";
   const posLabel = spotIndex >= 0 ? `${spotIndex + 1} / ${view.length}` : "";
@@ -578,7 +570,7 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
     </div>
     <div class="spot-links">
       ${pageUrl ? `<a href="${esc(pageUrl)}" target="_blank" rel="noopener noreferrer">Flickr Page</a>` : ""}
-      ${imgUrl ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener noreferrer">Original Image</a>` : ""}
+      ${originalUrl ? `<a href="${esc(originalUrl)}" target="_blank" rel="noopener noreferrer">Original Image</a>` : ""}
     </div>`;
 
   if (sources.length) {
@@ -666,9 +658,13 @@ try {
   setMsGothicEnabled(false, false);
 }
 
-initAlbums();
-applyView();
-loadThumbManifest();
+async function boot() {
+  await loadThumbManifest();
+  initAlbums();
+  applyView();
+}
+
+boot();
 </script>
 </body>
 </html>
