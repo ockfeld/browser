@@ -177,8 +177,10 @@ body.font-ms-gothic button {
 
 .spot-img-status {
   display: flex;
+  justify-content: flex-start;
   gap: 8px;
   align-items: center;
+  margin-top: 6px;
   margin-bottom: 10px;
   font-size: 11px;
   color: #4a4137;
