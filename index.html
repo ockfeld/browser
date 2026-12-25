@@ -332,7 +332,7 @@ function scrollSpotlightIfNeeded(mode = "start") {
   spotlight.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, autoLoad = true) {
+function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = true) {
   if (!imgEl || !Array.isArray(sources) || !sources.length) return;
 
   let sourceIdx = 0;
@@ -346,13 +346,6 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, aut
     }
   };
 
-  const setBtn = (label, disabled, visible = true) => {
-    if (!retryBtn) return;
-    retryBtn.textContent = label;
-    retryBtn.disabled = disabled;
-    retryBtn.style.display = visible ? "inline-block" : "none";
-  };
-
   const startCooldownUi = (url, sec) => {
     clearCooldown();
     let remaining = sec;
@@ -360,7 +353,6 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, aut
       if (statusEl) {
         statusEl.textContent = `Backed off for ${remaining}s (likely 429/CDN). Use Original Image link or wait.`;
       }
-      setBtn(`RETRY (${remaining}s)`, true, true);
     };
     renderMsg();
 
@@ -372,8 +364,7 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, aut
       remaining = getUrlBackoffRemainingSec(url);
       if (remaining <= 0) {
         clearCooldown();
-        if (statusEl) statusEl.textContent = "Cooldown finished. Ready to retry.";
-        setBtn("RETRY IMAGE", false, true);
+        if (statusEl) statusEl.textContent = "Cooldown finished.";
         return;
       }
       renderMsg();
@@ -406,7 +397,6 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, aut
         ? (attempts > 1 ? `Retrying Flickr image (attempt ${attempts})...` : "Loading Flickr image...")
         : "Loading local thumbnail...";
     }
-    setBtn("LOADING...", true, true);
 
     imgEl.decoding = "async";
     imgEl.alt = title;
@@ -418,7 +408,6 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, aut
       clearCooldown();
       if (isRemote) urlBackoffUntil.delete(imgUrl);
       if (statusEl) statusEl.textContent = isRemote ? "Remote Flickr fallback" : "Local thumbnail";
-      setBtn("RELOAD IMAGE", false, true);
     };
 
     imgEl.onerror = () => {
@@ -437,7 +426,6 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, aut
         startCooldownUi(imgUrl, Math.ceil(SPOT_BACKOFF_MS / 1000));
       } else {
         if (statusEl) statusEl.textContent = "Failed to load local thumbnail.";
-        setBtn("RETRY IMAGE", false, true);
       }
     };
 
@@ -474,7 +462,6 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, aut
         if (statusEl) {
           statusEl.textContent = `Spacing requests (${(waitMs / 1000).toFixed(1)}s)...`;
         }
-        setBtn("QUEUED...", true, true);
         gapTimer = setTimeout(() => {
           gapTimer = null;
           if (token !== spotToken) return;
@@ -489,7 +476,6 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, aut
       if (statusEl) {
         statusEl.textContent = `Waiting ${(dwellMs / 1000).toFixed(1)}s before fetching...`;
       }
-      setBtn("LOAD IMAGE", false, true);
       dwellTimer = setTimeout(() => {
         dwellTimer = null;
         if (token !== spotToken) return;
@@ -499,12 +485,6 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, aut
       runAfterGap();
     }
   };
-
-  if (retryBtn) {
-    retryBtn.onclick = () => {
-      scheduleLoad(true, 0);
-    };
-  }
 
   imgEl.removeAttribute("src");
 
@@ -517,8 +497,7 @@ function setSpotlightImage(imgEl, retryBtn, statusEl, sources, title, token, aut
     }
   }
 
-  if (statusEl) statusEl.textContent = "Click Load Image to fetch.";
-  setBtn("LOAD IMAGE", false, true);
+  if (statusEl) statusEl.textContent = "Preparing thumbnail...";
 
   if (autoLoad) {
     scheduleLoad(false, firstEntry.source === "local" ? 0 : SPOT_DWELL_LOAD_MS);
@@ -556,7 +535,6 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
           <img id="spotImg" alt="${esc(spotTitle)}">
           <div class="spot-img-status">
             <span id="spotImgStatus"></span>
-            <button type="button" id="retrySpotImg">LOAD IMAGE</button>
           </div>
         </div>
       ` : ""}
@@ -576,7 +554,6 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
   if (sources.length) {
     setSpotlightImage(
       spotlight.querySelector("#spotImg"),
-      spotlight.querySelector("#retrySpotImg"),
       spotlight.querySelector("#spotImgStatus"),
       sources,
       spotTitle,
