@@ -66,7 +66,7 @@ const THUMB_MANIFEST_URL = "./thumbs-manifest.json";
 let THUMB_MANIFEST = {};
 
 const SPOT_BACKOFF_MS = 45000;
-const SPOT_STEP_DEBOUNCE_MS = 1000;
+const SPOT_STEP_DEBOUNCE_MS = 120;
 const SPOT_DWELL_LOAD_MS = 1000;
 const MIN_IMG_GAP_MS = 2000;
 
@@ -156,9 +156,11 @@ function ensureSpotlightKeys() {
       closeSpotlight();
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
+      if (e.repeat) return;
       stepSpotlight(-1, "if-below");
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
+      if (e.repeat) return;
       stepSpotlight(1, "if-below");
     }
   });
@@ -324,12 +326,12 @@ function scrollSpotlightIfNeeded(mode = "start") {
   if (mode === "if-below") {
     const rect = spotlight.getBoundingClientRect();
     if (rect.top > window.innerHeight) {
-      spotlight.scrollIntoView({ behavior: "smooth", block: "start" });
+      spotlight.scrollIntoView({ behavior: "auto", block: "start" });
     }
     return;
   }
 
-  spotlight.scrollIntoView({ behavior: "smooth", block: "start" });
+  spotlight.scrollIntoView({ behavior: "auto", block: "start" });
 }
 
 function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = true) {
@@ -551,16 +553,19 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
       ${originalUrl ? `<a href="${esc(originalUrl)}" target="_blank" rel="noopener noreferrer">Original Image</a>` : ""}
     </div>`;
 
-  if (sources.length) {
-    setSpotlightImage(
-      spotlight.querySelector("#spotImg"),
-      spotlight.querySelector("#spotImgStatus"),
-      sources,
-      spotTitle,
-      token,
-      true
-    );
-  }
+  requestAnimationFrame(() => {
+    if (token !== spotToken) return;
+    if (sources.length) {
+      setSpotlightImage(
+        spotlight.querySelector("#spotImg"),
+        spotlight.querySelector("#spotImgStatus"),
+        sources,
+        spotTitle,
+        token,
+        true
+      );
+    }
+  });
 
   document.getElementById("closeSpot").onclick = closeSpotlight;
   document.getElementById("prevSpot").onclick = () => stepSpotlight(-1, "if-below");
