@@ -306,6 +306,11 @@ function initTooltips() {
 
   let activeTarget = null;
 
+  const hideTip = () => {
+    activeTarget = null;
+    tipEl.classList.remove("visible");
+  };
+
   const positionTip = (e) => {
     const pad = 12;
     const rect = tipEl.getBoundingClientRect();
@@ -339,10 +344,12 @@ function initTooltips() {
   document.addEventListener("pointerout", (e) => {
     if (!activeTarget) return;
     if (!e.relatedTarget || !activeTarget.contains(e.relatedTarget)) {
-      activeTarget = null;
-      tipEl.classList.remove("visible");
+      hideTip();
     }
   });
+
+  document.addEventListener("pointercancel", hideTip);
+  window.addEventListener("scroll", hideTip, { passive: true });
 }
 
 function applyView() {
