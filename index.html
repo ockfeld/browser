@@ -331,7 +331,7 @@ function scrollSpotlightIfNeeded(mode = "start") {
     return;
   }
 
-  spotlight.scrollIntoView({ behavior: "auto", block: "start" });
+  window.scrollTo({ top: 0, behavior: "auto" });
 }
 
 function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = true) {
