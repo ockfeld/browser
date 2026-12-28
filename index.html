@@ -70,6 +70,21 @@ const SPOT_STEP_DEBOUNCE_MS = 120;
 const SPOT_DWELL_LOAD_MS = 1000;
 const MIN_IMG_GAP_MS = 2000;
 
+const TOOLTIP_TEXT = {
+  searchBox: "Filter items by ID, title, description, album, or date taken.",
+  albumFilter: "Limit the list to a single album.",
+  sortSelect: "Change the sort order (date, views, or faves).",
+  shufBtn: "Shuffle the current view and open a random item in the spotlight.",
+  rstBtn: "Clear search, reset album filter, and return to oldest-first sort.",
+  msGothicBtn: "Toggle the MS Gothic font across the page (saved in browser).",
+  loadMoreBtn: "Reveal the next 50 matching items in the table.",
+  prevSpot: "View the previous item in the current list (Left Arrow).",
+  nextSpot: "View the next item in the current list (Right Arrow).",
+  closeSpot: "Close the spotlight viewer (Esc).",
+  spotFlickr: "Open this item's original Flickr page in a new tab.",
+  spotOrig: "Open the full-resolution original image in a new tab."
+};
+
 const urlBackoffUntil = new Map();
 let lastSpotStepAt = 0;
 let nextAllowedImgAt = 0;
@@ -273,6 +288,61 @@ function initAlbums() {
   albumFilter.innerHTML =
     `<option value="">-- ALL ALBUMS (${albums.length}) --</option>` +
     albums.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("");
+}
+
+function initTooltips() {
+  Object.entries(TOOLTIP_TEXT).forEach(([id, text]) => {
+    const el = document.getElementById(id);
+    if (el) el.dataset.tip = text;
+  });
+
+  let tipEl = document.getElementById("hoverTooltip");
+  if (!tipEl) {
+    tipEl = document.createElement("div");
+    tipEl.id = "hoverTooltip";
+    tipEl.setAttribute("role", "tooltip");
+    document.body.appendChild(tipEl);
+  }
+
+  let activeTarget = null;
+
+  const positionTip = (e) => {
+    const pad = 12;
+    const rect = tipEl.getBoundingClientRect();
+    let x = e.clientX + pad;
+    let y = e.clientY + pad;
+
+    if (x + rect.width > window.innerWidth - 8) {
+      x = e.clientX - rect.width - pad;
+    }
+    if (y + rect.height > window.innerHeight - 8) {
+      y = e.clientY - rect.height - pad;
+    }
+
+    tipEl.style.left = `${Math.max(8, x)}px`;
+    tipEl.style.top = `${Math.max(8, y)}px`;
+  };
+
+  document.addEventListener("pointerover", (e) => {
+    const target = e.target.closest("[data-tip]");
+    if (!target || !target.dataset.tip) return;
+    activeTarget = target;
+    tipEl.textContent = target.dataset.tip;
+    tipEl.classList.add("visible");
+    positionTip(e);
+  });
+
+  document.addEventListener("pointermove", (e) => {
+    if (activeTarget) positionTip(e);
+  });
+
+  document.addEventListener("pointerout", (e) => {
+    if (!activeTarget) return;
+    if (!e.relatedTarget || !activeTarget.contains(e.relatedTarget)) {
+      activeTarget = null;
+      tipEl.classList.remove("visible");
+    }
+  });
 }
 
 function applyView() {
@@ -526,9 +596,9 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
     <div class="spot-top">
       <span>${esc(spotTitle)}${posLabel ? ` <small>(${esc(posLabel)})</small>` : ""}</span>
       <div class="spot-nav">
-        <button type="button" id="prevSpot" ${view.length < 2 ? "disabled" : ""}>PREV</button>
-        <button type="button" id="nextSpot" ${view.length < 2 ? "disabled" : ""}>NEXT</button>
-        <button type="button" id="closeSpot">CLOSE</button>
+        <button type="button" id="prevSpot" data-tip="${esc(TOOLTIP_TEXT.prevSpot)}" ${view.length < 2 ? "disabled" : ""}>PREV</button>
+        <button type="button" id="nextSpot" data-tip="${esc(TOOLTIP_TEXT.nextSpot)}" ${view.length < 2 ? "disabled" : ""}>NEXT</button>
+        <button type="button" id="closeSpot" data-tip="${esc(TOOLTIP_TEXT.closeSpot)}">CLOSE</button>
       </div>
     </div>
     <div class="spot-main">
@@ -549,8 +619,8 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
       </div>
     </div>
     <div class="spot-links">
-      ${pageUrl ? `<a href="${esc(pageUrl)}" target="_blank" rel="noopener noreferrer">Flickr Page</a>` : ""}
-      ${originalUrl ? `<a href="${esc(originalUrl)}" target="_blank" rel="noopener noreferrer">Original Image</a>` : ""}
+      ${pageUrl ? `<a href="${esc(pageUrl)}" target="_blank" rel="noopener noreferrer" data-tip="${esc(TOOLTIP_TEXT.spotFlickr)}">Flickr Page</a>` : ""}
+      ${originalUrl ? `<a href="${esc(originalUrl)}" target="_blank" rel="noopener noreferrer" data-tip="${esc(TOOLTIP_TEXT.spotOrig)}">Original Image</a>` : ""}
     </div>`;
 
   requestAnimationFrame(() => {
@@ -643,6 +713,7 @@ try {
 async function boot() {
   await loadThumbManifest();
   initAlbums();
+  initTooltips();
   applyView();
 }
 
