@@ -114,7 +114,7 @@ function recordUrlBackoff(url, durationMs = SPOT_BACKOFF_MS) {
   urlBackoffUntil.set(url, Date.now() + durationMs);
 }
 
-function stepSpotlight(delta, scrollMode = "if-below") {
+function stepSpotlight(delta, scrollMode = "none") {
   if (!view.length || spotIndex < 0) return;
   const now = Date.now();
   if (now - lastSpotStepAt < SPOT_STEP_DEBOUNCE_MS) return;
@@ -157,11 +157,11 @@ function ensureSpotlightKeys() {
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
       if (e.repeat) return;
-      stepSpotlight(-1, "if-below");
+      stepSpotlight(-1, "none");
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
       if (e.repeat) return;
-      stepSpotlight(1, "if-below");
+      stepSpotlight(1, "none");
     }
   });
 }
@@ -568,8 +568,8 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
   });
 
   document.getElementById("closeSpot").onclick = closeSpotlight;
-  document.getElementById("prevSpot").onclick = () => stepSpotlight(-1, "if-below");
-  document.getElementById("nextSpot").onclick = () => stepSpotlight(1, "if-below");
+  document.getElementById("prevSpot").onclick = () => stepSpotlight(-1, "none");
+  document.getElementById("nextSpot").onclick = () => stepSpotlight(1, "none");
 
   ensureSpotlightKeys();
   scrollSpotlightIfNeeded(scrollMode);
