@@ -428,8 +428,25 @@ function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = tr
   const frameEl = imgEl.closest(".spot-frame");
   const syncOrientation = () => {
     if (!frameEl) return;
-    const isPortrait = imgEl.naturalHeight > imgEl.naturalWidth && imgEl.naturalWidth > 0;
-    frameEl.classList.toggle("is-portrait", isPortrait);
+    const w = imgEl.naturalWidth;
+    const h = imgEl.naturalHeight;
+    if (!w || !h) {
+      frameEl.classList.remove("is-rotated");
+      return;
+    }
+
+    const isPortrait = h > w;
+    frameEl.classList.toggle("is-rotated", isPortrait);
+
+    if (isPortrait) {
+      const rect = frameEl.getBoundingClientRect();
+      const frameRatio = rect.width && rect.height ? rect.width / rect.height : 4 / 3;
+      const rotatedRatio = h / w;
+      const scale = Math.max(frameRatio / rotatedRatio, rotatedRatio / frameRatio, 1.3334);
+      imgEl.style.transform = `rotate(90deg) scale(${scale.toFixed(4)})`;
+    } else {
+      imgEl.style.transform = "";
+    }
   };
 
   const resetImgEl = () => {
@@ -438,7 +455,8 @@ function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = tr
     imgEl.removeAttribute("width");
     imgEl.removeAttribute("height");
     imgEl.removeAttribute("src");
-    if (frameEl) frameEl.classList.remove("is-portrait");
+    imgEl.style.transform = "";
+    if (frameEl) frameEl.classList.remove("is-rotated");
   };
 
   const startCooldownUi = (url, sec) => {
