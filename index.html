@@ -617,7 +617,9 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
     <div class="spot-main">
       ${sources.length ? `
         <div class="spot-media">
-          <img id="spotImg" alt="${esc(spotTitle)}">
+          <div class="spot-frame">
+            <img id="spotImg" alt="${esc(spotTitle)}">
+          </div>
           <div class="spot-img-status">
             <span id="spotImgStatus"></span>
           </div>
