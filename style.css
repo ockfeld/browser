@@ -165,24 +165,37 @@ body.font-ms-gothic button {
   flex: 0 0 640px;
   width: 640px;
   max-width: 100%;
-  height: 516px;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
 }
 
-#spotlight img {
+.spot-frame {
+  position: relative;
   width: 100%;
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: 480px;
-  object-fit: contain;
-  background: #f5e6cf;
+  height: 480px;
+  background: var(--cobalt-deep);
   border: 4px solid var(--periwinkle);
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(36, 51, 154, 0.2);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+#spotlight img {
   display: block;
-  margin-bottom: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  margin: 0;
 }
 
 .spot-img-status {
@@ -368,11 +381,10 @@ a:hover {
   .spot-media {
     flex: 1 1 100%;
     width: 100%;
-    height: 336px;
   }
 
-  #spotlight img {
-    max-height: 300px;
+  .spot-frame {
+    height: 300px;
   }
 
   .spot-main {
