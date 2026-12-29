@@ -12,7 +12,6 @@ This repository serves as a self-contained static frontend for browsing, searchi
 
 ```text
 ├── index.html                 # Archive browser markup, spotlight viewer, and filter/shuffle controls
-├── main.js                    # Local-first manifest loader, spotlight controller, search/sort, and boot() sequence
 ├── style.css                  # Cobalt, periwinkle, terracotta, and SVG swirl theme + font switching rules
 ├── MS-Gothic.woff2            # Self-hosted fallback font for the site-wide MS Gothic toggle
 ├── thumbs/                    # Locally mirrored thumbnail images (url_m / url_s priority)
