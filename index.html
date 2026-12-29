@@ -425,40 +425,6 @@ function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = tr
     }
   };
 
-  const frameEl = imgEl.closest(".spot-frame");
-  const syncOrientation = () => {
-    if (!frameEl) return;
-    const w = imgEl.naturalWidth;
-    const h = imgEl.naturalHeight;
-    if (!w || !h) {
-      frameEl.classList.remove("is-rotated");
-      return;
-    }
-
-    const isPortrait = h > w;
-    frameEl.classList.toggle("is-rotated", isPortrait);
-
-    if (isPortrait) {
-      const rect = frameEl.getBoundingClientRect();
-      const frameRatio = rect.width && rect.height ? rect.width / rect.height : 4 / 3;
-      const rotatedRatio = h / w;
-      const scale = Math.max(frameRatio / rotatedRatio, rotatedRatio / frameRatio, 1.3334);
-      imgEl.style.transform = `rotate(90deg) scale(${scale.toFixed(4)})`;
-    } else {
-      imgEl.style.transform = "";
-    }
-  };
-
-  const resetImgEl = () => {
-    imgEl.onload = null;
-    imgEl.onerror = null;
-    imgEl.removeAttribute("width");
-    imgEl.removeAttribute("height");
-    imgEl.removeAttribute("src");
-    imgEl.style.transform = "";
-    if (frameEl) frameEl.classList.remove("is-rotated");
-  };
-
   const startCooldownUi = (url, sec) => {
     clearCooldown();
     let remaining = sec;
@@ -502,7 +468,8 @@ function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = tr
       nextAllowedImgAt = Date.now() + MIN_IMG_GAP_MS;
     }
 
-    resetImgEl();
+    imgEl.onload = null;
+    imgEl.onerror = null;
 
     if (statusEl) {
       statusEl.textContent = isRemote
@@ -518,7 +485,6 @@ function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = tr
       imgEl.onload = null;
       imgEl.onerror = null;
       clearCooldown();
-      syncOrientation();
       if (isRemote) urlBackoffUntil.delete(imgUrl);
       if (statusEl) statusEl.textContent = isRemote ? "Remote Flickr fallback" : "Local thumbnail";
     };
@@ -542,6 +508,7 @@ function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = tr
       }
     };
 
+    imgEl.removeAttribute("src");
     imgEl.src = imgUrl;
 
     if (imgEl.complete && imgEl.naturalWidth > 0) {
@@ -598,7 +565,7 @@ function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = tr
     }
   };
 
-  resetImgEl();
+  imgEl.removeAttribute("src");
 
   const firstEntry = sources[0];
   if (firstEntry.source === "flickr") {
@@ -634,7 +601,7 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
   spotlight.style.display = "block";
   spotlight.innerHTML = `
     <div class="spot-top">
-      <span title="${esc(spotTitle)}">${esc(spotTitle)}${posLabel ? ` <small>(${esc(posLabel)})</small>` : ""}</span>
+      <span>${esc(spotTitle)}${posLabel ? ` <small>(${esc(posLabel)})</small>` : ""}</span>
       <div class="spot-nav">
         <button type="button" id="prevSpot" data-tip="${esc(TOOLTIP_TEXT.prevSpot)}" ${view.length < 2 ? "disabled" : ""}>PREV</button>
         <button type="button" id="nextSpot" data-tip="${esc(TOOLTIP_TEXT.nextSpot)}" ${view.length < 2 ? "disabled" : ""}>NEXT</button>
@@ -644,9 +611,7 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
     <div class="spot-main">
       ${sources.length ? `
         <div class="spot-media">
-          <div class="spot-frame">
-            <img id="spotImg" alt="${esc(spotTitle)}">
-          </div>
+          <img id="spotImg" alt="${esc(spotTitle)}">
           <div class="spot-img-status">
             <span id="spotImgStatus"></span>
           </div>
