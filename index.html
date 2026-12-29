@@ -425,12 +425,20 @@ function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = tr
     }
   };
 
+  const frameEl = imgEl.closest(".spot-frame");
+  const syncOrientation = () => {
+    if (!frameEl) return;
+    const isPortrait = imgEl.naturalHeight > imgEl.naturalWidth && imgEl.naturalWidth > 0;
+    frameEl.classList.toggle("is-portrait", isPortrait);
+  };
+
   const resetImgEl = () => {
     imgEl.onload = null;
     imgEl.onerror = null;
     imgEl.removeAttribute("width");
     imgEl.removeAttribute("height");
     imgEl.removeAttribute("src");
+    if (frameEl) frameEl.classList.remove("is-portrait");
   };
 
   const startCooldownUi = (url, sec) => {
@@ -492,6 +500,7 @@ function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = tr
       imgEl.onload = null;
       imgEl.onerror = null;
       clearCooldown();
+      syncOrientation();
       if (isRemote) urlBackoffUntil.delete(imgUrl);
       if (statusEl) statusEl.textContent = isRemote ? "Remote Flickr fallback" : "Local thumbnail";
     };
