@@ -162,45 +162,17 @@ body.font-ms-gothic button {
 }
 
 .spot-media {
-  flex: 0 0 640px;
-  width: 640px;
   max-width: 100%;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-.spot-frame {
-  position: relative;
-  width: 100%;
-  height: 480px;
-  background: var(--cobalt-deep);
-  border: 4px solid var(--periwinkle);
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(36, 51, 154, 0.2);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
 }
 
 #spotlight img {
+  max-width: 100%;
+  max-height: 480px;
+  border: 4px solid var(--periwinkle);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(36, 51, 154, 0.2);
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: transparent;
-  margin: 0;
-  transform-origin: center center;
-}
-
-.spot-frame.is-rotated img {
-  transform: rotate(90deg) scale(1.3334);
+  margin-bottom: 8px;
 }
 
 .spot-img-status {
@@ -208,14 +180,10 @@ body.font-ms-gothic button {
   justify-content: flex-start;
   gap: 8px;
   align-items: center;
-  height: 28px;
   margin-top: 6px;
-  margin-bottom: 0;
+  margin-bottom: 10px;
   font-size: 11px;
   color: #4a4137;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .spot-top {
@@ -227,13 +195,6 @@ body.font-ms-gothic button {
   margin-bottom: 10px;
   font-weight: bold;
   color: var(--cobalt-deep);
-}
-
-.spot-top > span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 65%;
 }
 
 .spot-nav {
@@ -248,19 +209,11 @@ body.font-ms-gothic button {
   align-items: flex-start;
   flex-wrap: wrap;
   padding-bottom: 24px;
-  min-height: 540px;
 }
 
 .spot-meta {
   flex: 1 1 260px;
   min-width: 0;
-}
-
-.spot-meta .desc-cell {
-  max-width: none;
-  max-height: 260px;
-  overflow-y: auto;
-  margin-top: 8px;
 }
 
 .spot-links {
@@ -383,19 +336,6 @@ a:hover {
 }
 
 @media (max-width: 760px) {
-  .spot-media {
-    flex: 1 1 100%;
-    width: 100%;
-  }
-
-  .spot-frame {
-    height: 300px;
-  }
-
-  .spot-main {
-    min-height: 0;
-  }
-
   .footer-bar {
     grid-template-columns: 1fr;
     text-align: center;
