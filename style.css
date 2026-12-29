@@ -185,6 +185,26 @@ body.font-ms-gothic button {
   box-sizing: border-box;
 }
 
+.spot-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(36, 51, 154, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 0;
+}
+
+.spot-frame.is-portrait::before {
+  opacity: 1;
+}
+
+.spot-frame img {
+  position: relative;
+  z-index: 1;
+}
+
 #spotlight img {
   display: block;
   width: 100%;
