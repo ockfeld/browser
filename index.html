@@ -425,6 +425,14 @@ function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = tr
     }
   };
 
+  const resetImgEl = () => {
+    imgEl.onload = null;
+    imgEl.onerror = null;
+    imgEl.removeAttribute("width");
+    imgEl.removeAttribute("height");
+    imgEl.removeAttribute("src");
+  };
+
   const startCooldownUi = (url, sec) => {
     clearCooldown();
     let remaining = sec;
@@ -468,8 +476,7 @@ function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = tr
       nextAllowedImgAt = Date.now() + MIN_IMG_GAP_MS;
     }
 
-    imgEl.onload = null;
-    imgEl.onerror = null;
+    resetImgEl();
 
     if (statusEl) {
       statusEl.textContent = isRemote
@@ -508,7 +515,6 @@ function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = tr
       }
     };
 
-    imgEl.removeAttribute("src");
     imgEl.src = imgUrl;
 
     if (imgEl.complete && imgEl.naturalWidth > 0) {
@@ -565,7 +571,7 @@ function setSpotlightImage(imgEl, statusEl, sources, title, token, autoLoad = tr
     }
   };
 
-  imgEl.removeAttribute("src");
+  resetImgEl();
 
   const firstEntry = sources[0];
   if (firstEntry.source === "flickr") {
@@ -601,7 +607,7 @@ function openSpotlight(item, index = -1, scrollMode = "start") {
   spotlight.style.display = "block";
   spotlight.innerHTML = `
     <div class="spot-top">
-      <span>${esc(spotTitle)}${posLabel ? ` <small>(${esc(posLabel)})</small>` : ""}</span>
+      <span title="${esc(spotTitle)}">${esc(spotTitle)}${posLabel ? ` <small>(${esc(posLabel)})</small>` : ""}</span>
       <div class="spot-nav">
         <button type="button" id="prevSpot" data-tip="${esc(TOOLTIP_TEXT.prevSpot)}" ${view.length < 2 ? "disabled" : ""}>PREV</button>
         <button type="button" id="nextSpot" data-tip="${esc(TOOLTIP_TEXT.nextSpot)}" ${view.length < 2 ? "disabled" : ""}>NEXT</button>
