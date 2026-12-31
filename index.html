@@ -69,6 +69,7 @@ const SPOT_BACKOFF_MS = 45000;
 const SPOT_STEP_DEBOUNCE_MS = 120;
 const SPOT_DWELL_LOAD_MS = 1000;
 const MIN_IMG_GAP_MS = 2000;
+const TOOLTIP_AUTO_HIDE_MS = 3000;
 
 const TOOLTIP_TEXT = {
   searchBox: "Filter items by ID, title, description, album, or date taken.",
@@ -305,10 +306,33 @@ function initTooltips() {
   }
 
   let activeTarget = null;
+  let tipHideTimer = null;
+
+  const isButtonTarget = (el) =>
+    Boolean(el && (el.tagName === "BUTTON" || el.getAttribute("role") === "button"));
+
+  const clearTipTimer = () => {
+    if (tipHideTimer) {
+      clearTimeout(tipHideTimer);
+      tipHideTimer = null;
+    }
+  };
 
   const hideTip = () => {
+    clearTipTimer();
     activeTarget = null;
     tipEl.classList.remove("visible");
+  };
+
+  const scheduleButtonAutoHide = (target) => {
+    clearTipTimer();
+    if (!isButtonTarget(target)) return;
+    tipHideTimer = setTimeout(() => {
+      if (activeTarget === target) {
+        tipEl.classList.remove("visible");
+      }
+      tipHideTimer = null;
+    }, TOOLTIP_AUTO_HIDE_MS);
   };
 
   const positionTip = (e) => {
@@ -331,10 +355,16 @@ function initTooltips() {
   document.addEventListener("pointerover", (e) => {
     const target = e.target.closest("[data-tip]");
     if (!target || !target.dataset.tip) return;
+
+    const isSameTarget = activeTarget === target;
     activeTarget = target;
     tipEl.textContent = target.dataset.tip;
     tipEl.classList.add("visible");
     positionTip(e);
+
+    if (!isSameTarget) {
+      scheduleButtonAutoHide(target);
+    }
   });
 
   document.addEventListener("pointermove", (e) => {
@@ -344,6 +374,13 @@ function initTooltips() {
   document.addEventListener("pointerout", (e) => {
     if (!activeTarget) return;
     if (!e.relatedTarget || !activeTarget.contains(e.relatedTarget)) {
+      hideTip();
+    }
+  });
+
+  document.addEventListener("pointerdown", (e) => {
+    const target = e.target.closest("[data-tip]");
+    if (target && isButtonTarget(target)) {
       hideTip();
     }
   });
