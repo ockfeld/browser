@@ -70,6 +70,7 @@ const SPOT_STEP_DEBOUNCE_MS = 120;
 const SPOT_DWELL_LOAD_MS = 1000;
 const MIN_IMG_GAP_MS = 2000;
 const TOOLTIP_AUTO_HIDE_MS = 3000;
+const TOOLTIP_FADE_MS = 180;
 
 const TOOLTIP_TEXT = {
   searchBox: "Filter items by ID, title, description, album, or date taken.",
@@ -307,31 +308,54 @@ function initTooltips() {
 
   let activeTarget = null;
   let tipHideTimer = null;
+  let tipCleanupTimer = null;
 
   const isButtonTarget = (el) =>
     Boolean(el && (el.tagName === "BUTTON" || el.getAttribute("role") === "button"));
 
-  const clearTipTimer = () => {
+  const clearTipTimers = () => {
     if (tipHideTimer) {
       clearTimeout(tipHideTimer);
       tipHideTimer = null;
     }
+    if (tipCleanupTimer) {
+      clearTimeout(tipCleanupTimer);
+      tipCleanupTimer = null;
+    }
   };
 
-  const hideTip = () => {
-    clearTipTimer();
+  const hideTip = (immediate = false) => {
+    clearTipTimers();
     activeTarget = null;
     tipEl.classList.remove("visible");
+
+    if (immediate) {
+      tipEl.style.transition = "none";
+      tipEl.style.opacity = "0";
+      tipCleanupTimer = setTimeout(() => {
+        tipCleanupTimer = null;
+        tipEl.style.transition = "";
+        tipEl.style.opacity = "";
+      }, 0);
+    } else {
+      tipCleanupTimer = setTimeout(() => {
+        tipCleanupTimer = null;
+        if (!activeTarget) {
+          tipEl.style.left = "-9999px";
+          tipEl.style.top = "-9999px";
+        }
+      }, TOOLTIP_FADE_MS);
+    }
   };
 
   const scheduleButtonAutoHide = (target) => {
-    clearTipTimer();
+    clearTipTimers();
     if (!isButtonTarget(target)) return;
     tipHideTimer = setTimeout(() => {
-      if (activeTarget === target) {
-        tipEl.classList.remove("visible");
-      }
       tipHideTimer = null;
+      if (activeTarget === target) {
+        hideTip(false);
+      }
     }, TOOLTIP_AUTO_HIDE_MS);
   };
 
@@ -357,6 +381,7 @@ function initTooltips() {
     if (!target || !target.dataset.tip) return;
 
     const isSameTarget = activeTarget === target;
+    clearTipTimers();
     activeTarget = target;
     tipEl.textContent = target.dataset.tip;
     tipEl.classList.add("visible");
@@ -374,19 +399,19 @@ function initTooltips() {
   document.addEventListener("pointerout", (e) => {
     if (!activeTarget) return;
     if (!e.relatedTarget || !activeTarget.contains(e.relatedTarget)) {
-      hideTip();
+      hideTip(false);
     }
   });
 
   document.addEventListener("pointerdown", (e) => {
     const target = e.target.closest("[data-tip]");
     if (target && isButtonTarget(target)) {
-      hideTip();
+      hideTip(false);
     }
   });
 
-  document.addEventListener("pointercancel", hideTip);
-  window.addEventListener("scroll", hideTip, { passive: true });
+  document.addEventListener("pointercancel", () => hideTip(false));
+  window.addEventListener("scroll", () => hideTip(false), { passive: true });
 }
 
 function applyView() {
